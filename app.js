@@ -2,9 +2,9 @@ const productList = document.querySelector('#product-list');
 const productCount = document.querySelector('#product-count');
 
 const productArtwork = {
-  P01: { image: './assets/mug_photo.png', style: 'mug' },
-  P02: { image: './assets/pouch_photo.png', style: 'bag' },
-  P03: { image: './assets/note.photo.png', style: 'notebook' },
+  P01: { image: './image/mug_photo.png', style: 'mug' },
+  P02: { image: './image/pouch_photo.png', style: 'bag' },
+  P03: { image: './image/note.photo.png', style: 'notebook' },
 };
 
 function createProductCard(product) {
