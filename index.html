@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5ef">
+    <title>바람상점 | 매일의 바람을 담은 물건</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#" aria-label="바람상점 홈">
+          <h1>바람상점</h1>
+        </a>
+        <nav class="main-nav" aria-label="주요 메뉴">
+          <a href="#story">상점 이야기</a>
+          <a href="#products">상품 둘러보기</a>
+        </nav>
+        <a class="header-link" href="#products">구경하러 가기 <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="story">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="sun-mark" aria-hidden="true">✳</span> 작은 물건, 산뜻한 하루</p>
+          <h2>일상에 기분 좋은<br><span>바람 한 줌</span>을 더해요.</h2>
+          <p class="hero-description">오래 곁에 두고 싶은 물건을 골라 담았습니다.<br>바람상점에서 오늘의 작은 즐거움을 만나 보세요.</p>
+          <a class="primary-button" href="#products">상품 구경하기 <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="art-sparkle sparkle-one">✳</span>
+          <span class="art-sparkle sparkle-two">✳</span>
+          <div class="art-sun"></div>
+          <div class="art-mug">
+            <div class="mug-handle"></div>
+            <div class="mug-face">바람</div>
+          </div>
+          <div class="art-leaf leaf-one"></div>
+          <div class="art-leaf leaf-two"></div>
+          <span class="art-caption">a little breeze<br>for your day</span>
+        </div>
+      </section>
+
+      <section class="products-section" id="products">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE LITTLE THINGS</p>
+            <h2>오늘의 작은 발견</h2>
+            <p class="section-description">매일 쓰고 싶은 다정한 물건들을 만나 보세요.</p>
+          </div>
+          <p class="product-count"><span id="product-count">0</span> items</p>
+        </div>
+        <div class="product-grid" id="product-list" aria-live="polite" aria-busy="true">
+          <p class="loading-message">상품을 불러오는 중입니다.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#">바람상점</a>
+      <p>일상에 산뜻한 바람을 전합니다.</p>
+      <span>© 2026 바람상점</span>
+    </footer>
+  </body>
+</html>
