@@ -33,6 +33,11 @@ a {
   text-decoration: none;
 }
 
+:focus-visible {
+  outline: 3px solid #1a56db;
+  outline-offset: 2px;
+}
+
 .site-header {
   position: relative;
   z-index: 1;
@@ -142,6 +147,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 20px;
+  min-height: 44px;
   padding: 14px 19px;
   border-radius: 5px;
   background: var(--green);
@@ -302,8 +308,14 @@ a {
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 23px;
+}
+
+@media (min-width: 800px) {
+  .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .product-card {

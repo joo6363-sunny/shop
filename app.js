@@ -1,5 +1,11 @@
+import { filterProducts } from './search.js';
+
 const productList = document.querySelector('#product-list');
 const productCount = document.querySelector('#product-count');
+const searchInput = document.querySelector('#search');
+const resetButton = document.querySelector('#reset');
+const message = document.querySelector('#message');
+let products = [];
 
 const productArtwork = {
   P01: { image: './image/mug_photo.png', style: 'mug' },
@@ -40,6 +46,28 @@ function createProductCard(product) {
   return card;
 }
 
+function updateProductList() {
+  const filteredProducts = filterProducts(products, searchInput.value);
+  productList.replaceChildren(...filteredProducts.map(createProductCard));
+  productCount.textContent = String(filteredProducts.length);
+
+  if (filteredProducts.length === 0) {
+    message.textContent = products.length === 0
+      ? '등록된 상품이 없습니다.'
+      : '검색 결과가 없습니다.';
+    return;
+  }
+
+  message.textContent = '';
+}
+
+searchInput.addEventListener('input', updateProductList);
+resetButton.addEventListener('click', () => {
+  searchInput.value = '';
+  updateProductList();
+  searchInput.focus();
+});
+
 async function loadProducts() {
   try {
     const response = await fetch('./products.json');
@@ -47,13 +75,13 @@ async function loadProducts() {
       throw new Error(`상품 목록을 불러오지 못했습니다. (${response.status})`);
     }
 
-    const products = await response.json();
-    if (!Array.isArray(products)) {
+    const loadedProducts = await response.json();
+    if (!Array.isArray(loadedProducts)) {
       throw new Error('상품 목록 형식이 올바르지 않습니다.');
     }
 
-    productList.replaceChildren(...products.map(createProductCard));
-    productCount.textContent = String(products.length);
+    products = loadedProducts;
+    updateProductList();
   } catch (error) {
     console.error('상품 목록 로드 실패:', error);
     const message = document.createElement('p');
