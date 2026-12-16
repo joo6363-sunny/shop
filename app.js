@@ -7,6 +7,7 @@ const productCount = document.querySelector('#product-count');
 const searchInput = document.querySelector('#search');
 const resetButton = document.querySelector('#reset');
 const message = document.querySelector('#message');
+const count = document.querySelector('#count');
 const cartList = document.querySelector('#cart');
 const cartSummary = document.querySelector('#summary');
 const state = { cart: [] };
@@ -131,6 +132,7 @@ function updateProductList() {
   const filteredProducts = filterProducts(products, searchInput.value);
   productList.replaceChildren(...filteredProducts.map(createProductCard));
   productCount.textContent = String(filteredProducts.length);
+  count.textContent = `상품 ${filteredProducts.length}개`;
 
   if (filteredProducts.length === 0) {
     message.textContent = products.length === 0
