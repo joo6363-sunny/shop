@@ -1,5 +1,6 @@
 import { filterProducts } from './search.js';
 import { addItem, removeItem, setQuantity, summarize } from './cart.js';
+import { loadCart, saveCart } from './storage.js';
 
 const productList = document.querySelector('#product-list');
 const productCount = document.querySelector('#product-count');
@@ -121,6 +122,7 @@ function update(change) {
     return;
   }
 
+  saveCart(localStorage, state.cart);
   message.textContent = '';
   renderCart();
 }
@@ -163,6 +165,12 @@ async function loadProducts() {
 
     products = loadedProducts;
     updateProductList();
+    const restored = loadCart(localStorage, products);
+    state.cart = restored.cart;
+    if (restored.warning) {
+      message.textContent = restored.warning;
+    }
+    renderCart();
   } catch (error) {
     console.error('상품 목록 로드 실패:', error);
     const message = document.createElement('p');
