@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCart, saveCart, STORAGE_KEY } from '../storage.js';
+import {
+  FAVORITES_STORAGE_KEY,
+  loadCart,
+  loadFavorites,
+  saveCart,
+  saveFavorites,
+  STORAGE_KEY,
+} from '../storage.js';
 
 const products = [
   { id: 'P01', name: '머그컵', price: 12000 },
@@ -65,5 +72,35 @@ test('없는 상품 ID와 잘못된 수량만 빼고 복원', () => {
   assert.deepEqual(loadCart(fakeStorage, products), {
     cart: [{ productId: 'P01', quantity: 2 }],
     warning: '일부 항목이 올바르지 않아 제외했습니다.',
+  });
+});
+
+test('찜한 상품을 저장하고 복원', () => {
+  const fakeStorage = createFakeStorage();
+  saveFavorites(fakeStorage, ['P01', 'P03']);
+
+  assert.deepEqual(loadFavorites(fakeStorage, products), {
+    favorites: ['P01', 'P03'],
+    warning: null,
+  });
+});
+
+test('없는 상품과 잘못된 찜 데이터는 제외하고 알림', () => {
+  const fakeStorage = createFakeStorage();
+  fakeStorage.setItem(FAVORITES_STORAGE_KEY, '["P01","P99",4]');
+
+  assert.deepEqual(loadFavorites(fakeStorage, products), {
+    favorites: ['P01'],
+    warning: '일부 찜 목록이 올바르지 않아 제외했습니다.',
+  });
+});
+
+test('깨진 찜 목록 JSON은 비우고 알림', () => {
+  const fakeStorage = createFakeStorage();
+  fakeStorage.setItem(FAVORITES_STORAGE_KEY, '["P01"');
+
+  assert.deepEqual(loadFavorites(fakeStorage, products), {
+    favorites: [],
+    warning: '저장된 찜 목록을 읽지 못했습니다.',
   });
 });

@@ -1,12 +1,21 @@
 // tests/cart.test.mjs : 장바구니와 가격 계산 테스트  
 import test from 'node:test';  
 import assert from 'node:assert/strict';  
-import { addItem, setQuantity, removeItem, total, summarize, shippingFee } from '../cart.js';
+import { addItem, setQuantity, removeItem, clearCart, total, summarize, shippingFee } from '../cart.js';
 
 test('같은 상품을 다시 담으면 수량이 더해짐', () => {  
   let cart = addItem([], 'P01', 1);  
   cart = addItem(cart, 'P01', 1);  
   assert.deepEqual(cart, [{ productId: 'P01', quantity: 2 }]);  
+});
+
+test('지정한 수량을 한 번에 담고 허용 범위를 검사', () => {
+  assert.deepEqual(addItem([], 'P01', 3), [{ productId: 'P01', quantity: 3 }]);
+  assert.throws(() => addItem([], 'P01', 100), RangeError);
+  assert.throws(
+    () => addItem([{ productId: 'P01', quantity: 99 }], 'P01', 1),
+    RangeError
+  );
 });
 
 test('잘못된 수량 변경은 기존 장바구니를 바꾸지 않음', () => {  
@@ -17,6 +26,10 @@ test('잘못된 수량 변경은 기존 장바구니를 바꾸지 않음', () =>
 
 test('삭제하면 빈 장바구니', () => {  
   assert.deepEqual(removeItem([{ productId: 'P01', quantity: 2 }], 'P01'), []);  
+});
+
+test('장바구니 비우기는 모든 항목을 제거', () => {
+  assert.deepEqual(clearCart(), []);
 });
 
 const products = [
@@ -66,6 +79,8 @@ test('예제 주문: 머그컵 2개 + 노트 1개는 배송비 3,000원, 합계 
     discount: 0,
     shipping: 3000,
     payable: 32000,
+    shippingRemaining: 1000,
+    shippingProgress: 96,
   });
 });
 
@@ -79,5 +94,18 @@ test('머그컵 1개 + 에코백 1개 = 30,000원은 무료배송', () => {
     discount: 0,
     shipping: 0,
     payable: 30000,
+    shippingRemaining: 0,
+    shippingProgress: 100,
+  });
+});
+
+test('무료 배송까지 남은 금액과 진행률은 합계에서 계산', () => {
+  assert.deepEqual(summarize([], products), {
+    subtotal: 0,
+    discount: 0,
+    shipping: 0,
+    payable: 0,
+    shippingRemaining: 30000,
+    shippingProgress: 0,
   });
 });

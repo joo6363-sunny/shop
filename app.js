@@ -1,17 +1,23 @@
 import { filterProducts } from './search.js';
-import { addItem, removeItem, setQuantity, summarize } from './cart.js';
-import { loadCart, saveCart } from './storage.js';
+import { addItem, clearCart, removeItem, setQuantity, summarize } from './cart.js';
+import { loadCart, loadFavorites, saveCart, saveFavorites } from './storage.js';
 
 const productList = document.querySelector('#product-list');
 const productCount = document.querySelector('#product-count');
 const searchInput = document.querySelector('#search');
 const resetButton = document.querySelector('#reset');
+const categoryFilter = document.querySelector('#category-filter');
+const favoritesOnly = document.querySelector('#favorites-only');
 const sortSelect = document.querySelector('#sort');
 const message = document.querySelector('#message');
 const count = document.querySelector('#count');
 const cartList = document.querySelector('#cart');
 const cartCount = document.querySelector('#cart-count');
 const cartSummary = document.querySelector('#summary');
+const shippingMessage = document.querySelector('#shipping-message');
+const shippingProgress = document.querySelector('.shipping-progress');
+const shippingProgressFill = document.querySelector('#shipping-progress-fill');
+const clearCartButton = document.querySelector('#clear-cart');
 const checkoutForm = document.querySelector('#checkout-form');
 const checkoutMessage = document.querySelector('#checkout-message');
 const checkoutSubmit = checkoutForm.querySelector('[type="submit"]');
@@ -21,9 +27,12 @@ const dialogArt = document.querySelector('#dialog-art');
 const dialogTitle = document.querySelector('#dialog-title');
 const dialogDescription = document.querySelector('#dialog-description');
 const dialogPrice = document.querySelector('#dialog-price');
+const dialogQuantity = document.querySelector('#dialog-quantity');
+const dialogFavorite = document.querySelector('#dialog-favorite');
 const dialogAdd = document.querySelector('#dialog-add');
 const state = { cart: [] };
 let products = [];
+let favoriteIds = new Set();
 let toastTimeout;
 let selectedProduct = null;
 
@@ -44,6 +53,9 @@ const productArtwork = {
   P14: { emoji: '🪴', style: 'plant' },
   P15: { emoji: '👛', style: 'wallet' },
   P16: { emoji: '🧶', style: 'blanket' },
+  P17: { emoji: '🖊️', style: 'pen' },
+  P18: { emoji: '📔', style: 'diary' },
+  P19: { emoji: '✨', style: 'stickers' },
 };
 
 function createProductArtwork(product) {
@@ -116,17 +128,51 @@ function openProductDialog(product) {
   dialogTitle.textContent = product.name;
   dialogDescription.textContent = product.description;
   dialogPrice.textContent = `${new Intl.NumberFormat('ko-KR').format(product.price)}원`;
+  dialogQuantity.value = '1';
+  updateFavoriteButton(product);
   productDialog.showModal();
 }
 
+function updateFavoriteButton(product) {
+  const isFavorite = favoriteIds.has(product.id);
+  dialogFavorite.textContent = isFavorite ? '♥ 찜 취소' : '♡ 찜하기';
+  dialogFavorite.setAttribute('aria-pressed', String(isFavorite));
+}
+
+function toggleFavorite(product) {
+  if (favoriteIds.has(product.id)) {
+    favoriteIds.delete(product.id);
+  } else {
+    favoriteIds.add(product.id);
+  }
+
+  saveFavorites(localStorage, [...favoriteIds]);
+  updateFavoriteButton(product);
+  updateProductList();
+}
+
 function renderCart() {
-  const { subtotal, shipping, payable } = summarize(state.cart, products);
+  const {
+    subtotal,
+    shipping,
+    payable,
+    shippingRemaining,
+    shippingProgress: progress,
+  } = summarize(state.cart, products);
   const formatPrice = (price) => `${new Intl.NumberFormat('ko-KR').format(price)}원`;
   cartSummary.textContent = `소계 ${formatPrice(subtotal)} · 배송비 ${formatPrice(shipping)} · 합계 ${formatPrice(payable)}`;
+  shippingMessage.textContent = subtotal === 0
+    ? '상품을 담으면 무료 배송까지 남은 금액을 알려드려요.'
+    : shippingRemaining > 0
+      ? `무료 배송까지 ${formatPrice(shippingRemaining)} 남았어요.`
+      : '무료 배송이 적용됐어요!';
+  shippingProgress.setAttribute('aria-valuenow', String(progress));
+  shippingProgressFill.style.width = `${progress}%`;
   cartCount.textContent = String(
     state.cart.reduce((quantity, item) => quantity + item.quantity, 0)
   );
   checkoutSubmit.disabled = state.cart.length === 0;
+  clearCartButton.disabled = state.cart.length === 0;
 
   if (state.cart.length === 0) {
     const emptyMessage = document.createElement('li');
@@ -205,7 +251,13 @@ function showToast(text) {
 }
 
 function updateProductList() {
-  const filteredProducts = filterProducts(products, searchInput.value);
+  const category = categoryFilter.value;
+  const showFavoritesOnly = favoritesOnly.checked;
+  const filteredProducts = filterProducts(products, searchInput.value).filter((product) => {
+    const matchesCategory = category === 'all' || product.category === category;
+    const matchesFavorites = !showFavoritesOnly || favoriteIds.has(product.id);
+    return matchesCategory && matchesFavorites;
+  });
   const sortOrder = sortSelect.value;
   const sortedProducts = filteredProducts.slice();
 
@@ -224,7 +276,7 @@ function updateProductList() {
   if (sortedProducts.length === 0) {
     message.textContent = products.length === 0
       ? '등록된 상품이 없습니다.'
-      : '검색 결과가 없습니다.';
+      : '선택한 조건에 맞는 상품이 없습니다.';
     return;
   }
 
@@ -232,11 +284,19 @@ function updateProductList() {
 }
 
 searchInput.addEventListener('input', updateProductList);
+categoryFilter.addEventListener('change', updateProductList);
+favoritesOnly.addEventListener('change', updateProductList);
 sortSelect.addEventListener('change', updateProductList);
 resetButton.addEventListener('click', () => {
   searchInput.value = '';
   updateProductList();
   searchInput.focus();
+});
+
+clearCartButton.addEventListener('click', () => {
+  if (update(() => clearCart())) {
+    showToast('장바구니를 비웠습니다.');
+  }
 });
 
 checkoutForm.addEventListener('submit', (event) => {
@@ -259,8 +319,18 @@ productDialog.addEventListener('click', (event) => {
   }
 });
 
+dialogFavorite.addEventListener('click', () => {
+  if (selectedProduct) {
+    toggleFavorite(selectedProduct);
+  }
+});
+
 dialogAdd.addEventListener('click', () => {
-  if (selectedProduct && update(() => addItem(state.cart, selectedProduct.id))) {
+  if (selectedProduct && update(() => addItem(
+    state.cart,
+    selectedProduct.id,
+    Number(dialogQuantity.value)
+  ))) {
     const name = selectedProduct.name;
     productDialog.close();
     showToast(`${name} 상품을 장바구니에 담았습니다.`);
@@ -282,11 +352,16 @@ async function loadProducts() {
     }
 
     products = loadedProducts;
-    updateProductList();
     const restored = loadCart(localStorage, products);
+    const restoredFavorites = loadFavorites(localStorage, products);
     state.cart = restored.cart;
-    if (restored.warning) {
-      message.textContent = restored.warning;
+    favoriteIds = new Set(restoredFavorites.favorites);
+    updateProductList();
+    const warning = [restored.warning, restoredFavorites.warning]
+      .filter(Boolean)
+      .join(' ');
+    if (warning) {
+      message.textContent = warning;
     }
     renderCart();
   } catch (error) {

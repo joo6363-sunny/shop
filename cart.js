@@ -41,6 +41,10 @@ export function removeItem(cart, productId) {
   return cart.filter((item) => item.productId !== productId);
 }
 
+export function clearCart() {
+  return [];
+}
+
 export function toLines(cart, products) {
   return cart.map(({ productId, quantity }) => {
     const product = products.find((item) => item.id === productId);
@@ -79,11 +83,18 @@ export function summarize(cart, products) {
   const subtotal = total(toLines(cart, products));
   const discount = 0;
   const shipping = shippingFee(subtotal);
+  const shippingRemaining = Math.max(0, FREE_SHIPPING_MIN - subtotal);
+  const shippingProgress = Math.min(
+    100,
+    Math.floor((subtotal / FREE_SHIPPING_MIN) * 100)
+  );
 
   return {
     subtotal,
     discount,
     shipping,
     payable: subtotal - discount + shipping,
+    shippingRemaining,
+    shippingProgress,
   };
 }

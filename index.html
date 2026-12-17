@@ -62,16 +62,35 @@
             <button id="reset" type="button">검색 초기화</button>
           </div>
           <div class="product-tools">
-            <div class="sort-control">
-              <label for="sort">정렬</label>
-              <select id="sort">
-                <option value="default">기본순</option>
-                <option value="price-asc">가격 낮은순</option>
-                <option value="price-desc">가격 높은순</option>
-                <option value="name">상품명순</option>
-              </select>
+            <div class="product-filters">
+              <div class="sort-control">
+                <label for="category-filter">분류</label>
+                <select id="category-filter">
+                  <option value="all">전체 상품</option>
+                  <option value="주방·음료">주방·음료</option>
+                  <option value="패션·의류">패션·의류</option>
+                  <option value="패션·잡화">패션·잡화</option>
+                  <option value="문구">문구</option>
+                  <option value="홈·인테리어">홈·인테리어</option>
+                </select>
+              </div>
+              <label class="favorites-filter" for="favorites-only">
+                <input id="favorites-only" type="checkbox">
+                찜한 상품만
+              </label>
             </div>
-            <a class="cart-shortcut" href="#cart-section">장바구니 보기 <span aria-hidden="true">↓</span></a>
+            <div class="product-actions">
+              <div class="sort-control">
+                <label for="sort">정렬</label>
+                <select id="sort">
+                  <option value="default">기본순</option>
+                  <option value="price-asc">가격 낮은순</option>
+                  <option value="price-desc">가격 높은순</option>
+                  <option value="name">상품명순</option>
+                </select>
+              </div>
+              <a class="cart-shortcut" href="#cart-section">장바구니 보기 <span aria-hidden="true">↓</span></a>
+            </div>
           </div>
           <p id="message" role="status"></p>
           <p id="count"></p>
@@ -80,9 +99,17 @@
           <p class="loading-message">상품을 불러오는 중입니다.</p>
         </div>
         <section class="cart-section" id="cart-section" aria-labelledby="cart-heading">
-          <h2 id="cart-heading">장바구니</h2>
+          <div class="cart-heading">
+            <h2 id="cart-heading">장바구니</h2>
+            <button id="clear-cart" type="button">장바구니 비우기</button>
+          </div>
           <ul id="cart"></ul>
           <p id="summary"></p>
+          <p id="shipping-message" role="status" aria-live="polite"></p>
+          <div class="shipping-progress" role="progressbar" aria-label="무료 배송 진행률"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="shipping-progress-fill"></div>
+          </div>
           <form id="checkout-form" class="checkout-form">
             <h3>주문 정보</h3>
             <div class="checkout-fields">
@@ -116,6 +143,11 @@
           <h2 id="dialog-title"></h2>
           <p id="dialog-description"></p>
           <p id="dialog-price" class="product-price"></p>
+          <div class="dialog-quantity">
+            <label for="dialog-quantity">수량</label>
+            <input id="dialog-quantity" type="number" min="1" max="99" step="1" value="1">
+          </div>
+          <button id="dialog-favorite" class="dialog-favorite" type="button" aria-pressed="false">♡ 찜하기</button>
           <button id="dialog-add" class="dialog-add" type="button">장바구니 담기</button>
         </div>
       </div>
