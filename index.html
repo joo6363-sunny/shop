@@ -107,6 +107,20 @@
       </section>
     </main>
 
+    <dialog id="product-dialog" class="product-dialog" aria-labelledby="dialog-title">
+      <button id="dialog-close" class="dialog-close" type="button" aria-label="상세 정보 닫기">×</button>
+      <div class="product-dialog-layout">
+        <div id="dialog-art" class="product-dialog-art"></div>
+        <div class="product-dialog-copy">
+          <p class="eyebrow">PRODUCT DETAIL</p>
+          <h2 id="dialog-title"></h2>
+          <p id="dialog-description"></p>
+          <p id="dialog-price" class="product-price"></p>
+          <button id="dialog-add" class="dialog-add" type="button">장바구니 담기</button>
+        </div>
+      </div>
+    </dialog>
+
     <p id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></p>
 
     <footer class="site-footer">

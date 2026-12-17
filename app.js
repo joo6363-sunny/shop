@@ -16,33 +16,63 @@ const checkoutForm = document.querySelector('#checkout-form');
 const checkoutMessage = document.querySelector('#checkout-message');
 const checkoutSubmit = checkoutForm.querySelector('[type="submit"]');
 const toast = document.querySelector('#toast');
+const productDialog = document.querySelector('#product-dialog');
+const dialogArt = document.querySelector('#dialog-art');
+const dialogTitle = document.querySelector('#dialog-title');
+const dialogDescription = document.querySelector('#dialog-description');
+const dialogPrice = document.querySelector('#dialog-price');
+const dialogAdd = document.querySelector('#dialog-add');
 const state = { cart: [] };
 let products = [];
 let toastTimeout;
+let selectedProduct = null;
 
 const productArtwork = {
   P01: { image: './image/mug_photo.png', style: 'mug' },
   P02: { image: './image/pouch_photo.png', style: 'bag' },
   P03: { image: './image/note.photo.png', style: 'notebook' },
+  P04: { emoji: '☂️', style: 'umbrella' },
+  P05: { emoji: '🧥', style: 'padding' },
+  P06: { emoji: '👕', style: 'tshirt' },
+  P07: { emoji: '🧦', style: 'socks' },
+  P08: { emoji: '👟', style: 'shoes' },
 };
 
-function createProductCard(product) {
+function createProductArtwork(product) {
   const artwork = productArtwork[product.id];
   if (!artwork) {
     throw new Error(`상품 이미지가 없습니다: ${product.id}`);
   }
 
-  const card = document.createElement('article');
-  card.className = 'product-card';
-
   const art = document.createElement('div');
   art.className = `product-art product-art--${artwork.style}`;
 
-  const image = document.createElement('img');
-  image.className = 'product-photo';
-  image.src = artwork.image;
-  image.alt = `${product.name} 사진`;
-  art.append(image);
+  if (artwork.image) {
+    const image = document.createElement('img');
+    image.className = 'product-photo';
+    image.src = artwork.image;
+    image.alt = `${product.name} 사진`;
+    art.append(image);
+  } else {
+    const illustration = document.createElement('span');
+    illustration.className = 'product-illustration';
+    illustration.setAttribute('aria-hidden', 'true');
+    illustration.textContent = artwork.emoji;
+    art.append(illustration);
+  }
+
+  return art;
+}
+
+function createProductCard(product) {
+  const card = document.createElement('article');
+  card.className = 'product-card';
+
+  const detailButton = document.createElement('button');
+  detailButton.className = 'product-detail-trigger';
+  detailButton.type = 'button';
+  detailButton.setAttribute('aria-label', `${product.name} 상세 정보 보기`);
+  detailButton.append(createProductArtwork(product));
 
   const info = document.createElement('div');
   info.className = 'product-info';
@@ -64,8 +94,21 @@ function createProductCard(product) {
   });
 
   info.append(name, price);
-  card.append(art, info, addButton);
+  detailButton.append(info);
+  detailButton.addEventListener('click', () => openProductDialog(product));
+  card.append(detailButton, addButton);
   return card;
+}
+
+function openProductDialog(product) {
+  selectedProduct = product;
+  const artwork = createProductArtwork(product);
+  artwork.classList.add('product-dialog-artwork');
+  dialogArt.replaceChildren(artwork);
+  dialogTitle.textContent = product.name;
+  dialogDescription.textContent = product.description;
+  dialogPrice.textContent = `${new Intl.NumberFormat('ko-KR').format(product.price)}원`;
+  productDialog.showModal();
 }
 
 function renderCart() {
@@ -196,6 +239,24 @@ checkoutForm.addEventListener('submit', (event) => {
   }
 
   checkoutMessage.textContent = '입력 정보를 확인했습니다. (실습용 화면이며 주문이나 결제는 진행되지 않습니다.)';
+});
+
+document.querySelector('#dialog-close').addEventListener('click', () => {
+  productDialog.close();
+});
+
+productDialog.addEventListener('click', (event) => {
+  if (event.target === productDialog) {
+    productDialog.close();
+  }
+});
+
+dialogAdd.addEventListener('click', () => {
+  if (selectedProduct && update(() => addItem(state.cart, selectedProduct.id))) {
+    const name = selectedProduct.name;
+    productDialog.close();
+    showToast(`${name} 상품을 장바구니에 담았습니다.`);
+  }
 });
 
 renderCart();
