@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5ef">
+    <title>회원가입 | 바람상점</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./signup.js"></script>
+  </head>
+  <body class="login-page">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="./index.html" aria-label="바람상점 홈">
+          <h1>바람상점</h1>
+        </a>
+        <a class="login-back-link" href="./index.html">쇼핑 계속하기</a>
+      </div>
+    </header>
+
+    <main class="login-main">
+      <section class="login-card" aria-labelledby="signup-title">
+        <p class="eyebrow">BARAM ACCOUNT</p>
+        <h2 id="signup-title">바람상점 회원가입</h2>
+        <p class="login-description">이메일과 비밀번호를 입력해 계정을 만들어 보세요.</p>
+        <form id="signup-form">
+          <div class="auth-field">
+            <label for="signup-email">아이디 (이메일)</label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+          </div>
+          <div class="auth-field">
+            <label for="signup-password">비밀번호</label>
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="8자 이상 입력해 주세요" required>
+            <small>비밀번호는 8자 이상이어야 합니다.</small>
+          </div>
+          <div class="auth-field">
+            <label for="signup-password-confirm">비밀번호 확인</label>
+            <input id="signup-password-confirm" name="password-confirm" type="password" autocomplete="new-password" minlength="8" placeholder="비밀번호를 다시 입력해 주세요" required>
+          </div>
+          <button class="auth-submit" type="submit">회원가입하기</button>
+        </form>
+        <p id="signup-message" class="login-message" role="status" aria-live="polite"></p>
+        <p class="login-switch">이미 계정이 있으신가요? <a href="./login.html">로그인</a></p>
+        <a class="login-home-link" href="./index.html">바람상점으로 돌아가기</a>
+      </section>
+    </main>
+  </body>
+</html>

@@ -303,13 +303,6 @@ async function initializeAuth() {
   }
 }
 
-authOpen.addEventListener('click', () => {
-  authMessage.textContent = isSupabaseConfigured()
-    ? authInitializationError
-    : 'Supabase 주소와 공개용 키를 설정해야 로그인할 수 있습니다. 아래 설정 안내를 확인해 주세요.';
-  authDialog.showModal();
-});
-
 authClose.addEventListener('click', () => {
   authDialog.close();
 });

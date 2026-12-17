@@ -167,6 +167,12 @@ select {
   white-space: nowrap;
 }
 
+.auth-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 #auth-user {
   max-width: 130px;
   overflow: hidden;
@@ -1140,6 +1146,94 @@ select {
   text-underline-offset: 3px;
 }
 
+.login-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(232, 239, 228, 0.8), transparent 55%),
+    var(--paper);
+}
+
+.login-main {
+  display: grid;
+  min-height: calc(100vh - 82px);
+  place-items: center;
+  padding: 48px 20px;
+}
+
+.login-card {
+  width: min(440px, 100%);
+  padding: 38px;
+  border: 1px solid rgba(49, 91, 73, 0.12);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.login-card > .eyebrow {
+  margin: 0 0 8px;
+}
+
+.login-card h2 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+
+.login-description {
+  margin: 8px 0 24px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#login-form {
+  display: grid;
+  gap: 16px;
+}
+
+#login-form input {
+  width: 100%;
+}
+
+#login-form .auth-submit {
+  margin-top: 4px;
+}
+
+.login-message {
+  margin: 12px 0 0;
+  color: #8a4c42;
+  font-size: 13px;
+}
+
+.login-message:empty {
+  display: none;
+}
+
+.login-back-link,
+.login-home-link,
+.login-switch a {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-switch {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.login-switch a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.login-home-link {
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+}
+
 .loading-message,
 .error-message {
   grid-column: 1 / -1;
@@ -1182,6 +1276,15 @@ select {
 
   .header-inner {
     height: 70px;
+  }
+
+  .login-main {
+    min-height: calc(100vh - 70px);
+    padding: 32px 16px;
+  }
+
+  .login-card {
+    padding: 28px 22px;
   }
 
   .brand h1 {
