@@ -709,6 +709,38 @@ select {
   background: #e5eee8;
 }
 
+.product-art--tumbler {
+  background: #e6edf0;
+}
+
+.product-art--pouch {
+  background: #f0e9df;
+}
+
+.product-art--scarf {
+  background: #eee5e8;
+}
+
+.product-art--diffuser {
+  background: #e9eee4;
+}
+
+.product-art--keyring {
+  background: #f1ecdf;
+}
+
+.product-art--plant {
+  background: #e6eee5;
+}
+
+.product-art--wallet {
+  background: #eee8df;
+}
+
+.product-art--blanket {
+  background: #e9e7f0;
+}
+
 .product-illustration {
   display: block;
   font-size: clamp(58px, 8vw, 88px);

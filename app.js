@@ -36,6 +36,14 @@ const productArtwork = {
   P06: { emoji: '👕', style: 'tshirt' },
   P07: { emoji: '🧦', style: 'socks' },
   P08: { emoji: '👟', style: 'shoes' },
+  P09: { emoji: '🥤', style: 'tumbler' },
+  P10: { emoji: '👝', style: 'pouch' },
+  P11: { emoji: '🧣', style: 'scarf' },
+  P12: { emoji: '🏺', style: 'diffuser' },
+  P13: { emoji: '🔑', style: 'keyring' },
+  P14: { emoji: '🪴', style: 'plant' },
+  P15: { emoji: '👛', style: 'wallet' },
+  P16: { emoji: '🧶', style: 'blanket' },
 };
 
 function createProductArtwork(product) {
