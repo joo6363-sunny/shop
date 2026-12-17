@@ -38,7 +38,7 @@ let selectedProduct = null;
 
 const productArtwork = {
   P01: { image: './image/mug_photo.png', style: 'mug' },
-  P02: { image: './image/pouch_photo.png', style: 'bag' },
+  P02: { emoji: '🛍️', style: 'bag' },
   P03: { image: './image/note.photo.png', style: 'notebook' },
   P04: { emoji: '☂️', style: 'umbrella' },
   P05: { emoji: '🧥', style: 'padding' },
