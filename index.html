@@ -18,7 +18,9 @@
           <a href="#story">상점 이야기</a>
           <a href="#products">상품 둘러보기</a>
         </nav>
-        <a class="header-link" href="#products">구경하러 가기 <span aria-hidden="true">↗</span></a>
+        <a class="header-link" href="#cart-section">
+          장바구니 보기 <span id="cart-count">0</span>
+        </a>
       </div>
     </header>
 
@@ -54,22 +56,58 @@
           <p class="product-count"><span id="product-count">0</span> items</p>
         </div>
         <div class="product-controls">
-          <label for="search">상품명 검색</label>
-          <input id="search" type="search" autocomplete="off">
-          <button id="reset" type="button">검색 초기화</button>
+          <div class="search-control">
+            <label for="search">상품명 검색</label>
+            <input id="search" type="search" autocomplete="off">
+            <button id="reset" type="button">검색 초기화</button>
+          </div>
+          <div class="product-tools">
+            <div class="sort-control">
+              <label for="sort">정렬</label>
+              <select id="sort">
+                <option value="default">기본순</option>
+                <option value="price-asc">가격 낮은순</option>
+                <option value="price-desc">가격 높은순</option>
+                <option value="name">상품명순</option>
+              </select>
+            </div>
+            <a class="cart-shortcut" href="#cart-section">장바구니 보기 <span aria-hidden="true">↓</span></a>
+          </div>
           <p id="message" role="status"></p>
           <p id="count"></p>
         </div>
         <div class="product-grid" id="product-list" aria-live="polite" aria-busy="true">
           <p class="loading-message">상품을 불러오는 중입니다.</p>
         </div>
-        <section class="cart-section" aria-labelledby="cart-heading">
+        <section class="cart-section" id="cart-section" aria-labelledby="cart-heading">
           <h2 id="cart-heading">장바구니</h2>
           <ul id="cart"></ul>
           <p id="summary"></p>
+          <form id="checkout-form" class="checkout-form">
+            <h3>주문 정보</h3>
+            <div class="checkout-fields">
+              <div class="checkout-field">
+                <label for="customer-name">이름</label>
+                <input id="customer-name" name="name" autocomplete="name" required>
+              </div>
+              <div class="checkout-field">
+                <label for="customer-phone">연락처</label>
+                <input id="customer-phone" name="phone" type="tel" autocomplete="tel"
+                  pattern="01[016789]-?[0-9]{3,4}-?[0-9]{4}" title="휴대전화 번호를 입력해 주세요." required>
+              </div>
+              <div class="checkout-field checkout-field--wide">
+                <label for="customer-address">주소</label>
+                <input id="customer-address" name="address" autocomplete="street-address" required>
+              </div>
+            </div>
+            <button class="checkout-submit" type="submit">주문 정보 확인</button>
+            <p id="checkout-message" role="status" aria-live="polite"></p>
+          </form>
         </section>
       </section>
     </main>
+
+    <p id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></p>
 
     <footer class="site-footer">
       <a class="footer-brand" href="#">바람상점</a>

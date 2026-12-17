@@ -6,12 +6,19 @@ const productList = document.querySelector('#product-list');
 const productCount = document.querySelector('#product-count');
 const searchInput = document.querySelector('#search');
 const resetButton = document.querySelector('#reset');
+const sortSelect = document.querySelector('#sort');
 const message = document.querySelector('#message');
 const count = document.querySelector('#count');
 const cartList = document.querySelector('#cart');
+const cartCount = document.querySelector('#cart-count');
 const cartSummary = document.querySelector('#summary');
+const checkoutForm = document.querySelector('#checkout-form');
+const checkoutMessage = document.querySelector('#checkout-message');
+const checkoutSubmit = checkoutForm.querySelector('[type="submit"]');
+const toast = document.querySelector('#toast');
 const state = { cart: [] };
 let products = [];
+let toastTimeout;
 
 const productArtwork = {
   P01: { image: './image/mug_photo.png', style: 'mug' },
@@ -51,7 +58,9 @@ function createProductCard(product) {
   addButton.type = 'button';
   addButton.textContent = `${product.name} 담기`;
   addButton.addEventListener('click', () => {
-    update(() => addItem(state.cart, product.id));
+    if (update(() => addItem(state.cart, product.id))) {
+      showToast(`${product.name} 상품을 장바구니에 담았습니다.`);
+    }
   });
 
   info.append(name, price);
@@ -63,6 +72,10 @@ function renderCart() {
   const { subtotal, shipping, payable } = summarize(state.cart, products);
   const formatPrice = (price) => `${new Intl.NumberFormat('ko-KR').format(price)}원`;
   cartSummary.textContent = `소계 ${formatPrice(subtotal)} · 배송비 ${formatPrice(shipping)} · 합계 ${formatPrice(payable)}`;
+  cartCount.textContent = String(
+    state.cart.reduce((quantity, item) => quantity + item.quantity, 0)
+  );
+  checkoutSubmit.disabled = state.cart.length === 0;
 
   if (state.cart.length === 0) {
     const emptyMessage = document.createElement('li');
@@ -125,16 +138,39 @@ function update(change) {
 
   saveCart(localStorage, state.cart);
   message.textContent = '';
+  checkoutMessage.textContent = '';
   renderCart();
+  return true;
+}
+
+function showToast(text) {
+  clearTimeout(toastTimeout);
+  toast.textContent = text;
+  toast.classList.add('is-visible');
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove('is-visible');
+    toast.textContent = '';
+  }, 2600);
 }
 
 function updateProductList() {
   const filteredProducts = filterProducts(products, searchInput.value);
-  productList.replaceChildren(...filteredProducts.map(createProductCard));
-  productCount.textContent = String(filteredProducts.length);
-  count.textContent = `상품 ${filteredProducts.length}개`;
+  const sortOrder = sortSelect.value;
+  const sortedProducts = filteredProducts.slice();
 
-  if (filteredProducts.length === 0) {
+  if (sortOrder === 'price-asc') {
+    sortedProducts.sort((left, right) => left.price < right.price ? -1 : left.price > right.price ? 1 : 0);
+  } else if (sortOrder === 'price-desc') {
+    sortedProducts.sort((left, right) => left.price > right.price ? -1 : left.price < right.price ? 1 : 0);
+  } else if (sortOrder === 'name') {
+    sortedProducts.sort((left, right) => left.name.localeCompare(right.name, 'ko'));
+  }
+
+  productList.replaceChildren(...sortedProducts.map(createProductCard));
+  productCount.textContent = String(sortedProducts.length);
+  count.textContent = `상품 ${sortedProducts.length}개`;
+
+  if (sortedProducts.length === 0) {
     message.textContent = products.length === 0
       ? '등록된 상품이 없습니다.'
       : '검색 결과가 없습니다.';
@@ -145,10 +181,21 @@ function updateProductList() {
 }
 
 searchInput.addEventListener('input', updateProductList);
+sortSelect.addEventListener('change', updateProductList);
 resetButton.addEventListener('click', () => {
   searchInput.value = '';
   updateProductList();
   searchInput.focus();
+});
+
+checkoutForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (state.cart.length === 0) {
+    checkoutMessage.textContent = '장바구니에 상품을 먼저 담아 주세요.';
+    return;
+  }
+
+  checkoutMessage.textContent = '입력 정보를 확인했습니다. (실습용 화면이며 주문이나 결제는 진행되지 않습니다.)';
 });
 
 renderCart();
