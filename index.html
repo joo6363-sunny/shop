@@ -18,6 +18,11 @@
           <a href="#story">상점 이야기</a>
           <a href="#products">상품 둘러보기</a>
         </nav>
+        <div class="account-controls">
+          <button id="auth-open" type="button">로그인</button>
+          <span id="auth-user" hidden></span>
+          <button id="auth-logout" type="button" hidden>로그아웃</button>
+        </div>
         <a class="header-link" href="#cart-section">
           장바구니 보기 <span id="cart-count">0</span>
         </a>
@@ -151,6 +156,27 @@
           <button id="dialog-add" class="dialog-add" type="button">장바구니 담기</button>
         </div>
       </div>
+    </dialog>
+
+    <dialog id="auth-dialog" class="auth-dialog" aria-labelledby="auth-title">
+      <button id="auth-close" class="dialog-close" type="button" aria-label="로그인 창 닫기">×</button>
+      <p class="eyebrow">BARAM ACCOUNT</p>
+      <h2 id="auth-title">로그인</h2>
+      <form id="auth-form">
+        <div class="auth-field">
+          <label for="auth-email">아이디 (이메일)</label>
+          <input id="auth-email" type="email" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label for="auth-password">비밀번호</label>
+          <input id="auth-password" type="password" autocomplete="current-password" required>
+          <small id="auth-password-hint" hidden>비밀번호는 8자 이상으로 입력해 주세요.</small>
+        </div>
+        <button id="auth-submit" class="auth-submit" type="submit">로그인</button>
+      </form>
+      <button id="auth-mode-toggle" class="auth-mode-toggle" type="button">계정이 없으신가요? 회원가입</button>
+      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+      <a class="auth-setup-link" href="./docs/supabase-auth-setup.md">Supabase 설정 안내</a>
     </dialog>
 
     <p id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></p>

@@ -1,6 +1,7 @@
 import { filterProducts } from './search.js';
 import { addItem, clearCart, removeItem, setQuantity, summarize } from './cart.js';
 import { loadCart, loadFavorites, saveCart, saveFavorites } from './storage.js';
+import { getSupabaseClient, isSupabaseConfigured } from './supabase-auth.js';
 
 const productList = document.querySelector('#product-list');
 const productCount = document.querySelector('#product-count');
@@ -30,11 +31,26 @@ const dialogPrice = document.querySelector('#dialog-price');
 const dialogQuantity = document.querySelector('#dialog-quantity');
 const dialogFavorite = document.querySelector('#dialog-favorite');
 const dialogAdd = document.querySelector('#dialog-add');
+const authOpen = document.querySelector('#auth-open');
+const authUser = document.querySelector('#auth-user');
+const authLogout = document.querySelector('#auth-logout');
+const authDialog = document.querySelector('#auth-dialog');
+const authClose = document.querySelector('#auth-close');
+const authForm = document.querySelector('#auth-form');
+const authEmail = document.querySelector('#auth-email');
+const authPassword = document.querySelector('#auth-password');
+const authPasswordHint = document.querySelector('#auth-password-hint');
+const authTitle = document.querySelector('#auth-title');
+const authSubmit = document.querySelector('#auth-submit');
+const authModeToggle = document.querySelector('#auth-mode-toggle');
+const authMessage = document.querySelector('#auth-message');
 const state = { cart: [] };
 let products = [];
 let favoriteIds = new Set();
 let toastTimeout;
 let selectedProduct = null;
+let authMode = 'login';
+let authInitializationError = '';
 
 const productArtwork = {
   P01: { image: './image/mug_photo.png', style: 'mug' },
@@ -250,6 +266,159 @@ function showToast(text) {
   }, 2600);
 }
 
+function updateAuthControls(session) {
+  const user = session?.user ?? null;
+  authOpen.hidden = Boolean(user);
+  authUser.hidden = !user;
+  authLogout.hidden = !user;
+  authUser.textContent = user?.email ?? '';
+}
+
+function updateAuthMode(mode) {
+  authMode = mode;
+  const isSignup = mode === 'signup';
+  authTitle.textContent = isSignup ? '회원가입' : '로그인';
+  authSubmit.textContent = isSignup ? '회원가입' : '로그인';
+  authModeToggle.textContent = isSignup
+    ? '이미 계정이 있으신가요? 로그인'
+    : '계정이 없으신가요? 회원가입';
+  authPassword.autocomplete = isSignup ? 'new-password' : 'current-password';
+  authPassword.minLength = isSignup ? 8 : 0;
+  authPasswordHint.hidden = !isSignup;
+  authMessage.textContent = '';
+}
+
+function formatAuthError(error) {
+  if (error.code === 'invalid_credentials') {
+    return '아이디(이메일) 또는 비밀번호를 확인해 주세요.';
+  }
+  if (error.code === 'email_not_confirmed') {
+    return '이메일 인증을 마친 뒤 로그인해 주세요.';
+  }
+  return `인증 처리에 실패했습니다: ${error.message}`;
+}
+
+async function initializeAuth() {
+  if (!isSupabaseConfigured()) {
+    return;
+  }
+
+  try {
+    const client = await getSupabaseClient();
+    const { data, error } = await client.auth.getSession();
+    if (error) {
+      throw error;
+    }
+
+    updateAuthControls(data.session);
+    client.auth.onAuthStateChange((_event, session) => {
+      updateAuthControls(session);
+    });
+  } catch (error) {
+    authInitializationError = `로그인 상태를 불러오지 못했습니다: ${error.message}`;
+    authMessage.textContent = authInitializationError;
+  }
+}
+
+authOpen.addEventListener('click', () => {
+  authMessage.textContent = isSupabaseConfigured()
+    ? authInitializationError
+    : 'Supabase 주소와 공개용 키를 설정해야 로그인할 수 있습니다. 아래 설정 안내를 확인해 주세요.';
+  authSubmit.disabled = !isSupabaseConfigured();
+  authModeToggle.disabled = !isSupabaseConfigured();
+  authDialog.showModal();
+});
+
+authClose.addEventListener('click', () => {
+  authDialog.close();
+});
+
+authDialog.addEventListener('click', (event) => {
+  if (event.target === authDialog) {
+    authDialog.close();
+  }
+});
+
+authDialog.addEventListener('close', () => {
+  authPassword.value = '';
+});
+
+authModeToggle.addEventListener('click', () => {
+  updateAuthMode(authMode === 'login' ? 'signup' : 'login');
+});
+
+authForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!isSupabaseConfigured()) {
+    authMessage.textContent = 'Supabase 설정을 먼저 완료해 주세요.';
+    return;
+  }
+
+  authSubmit.disabled = true;
+  authMessage.textContent = authMode === 'signup' ? '회원가입 중입니다.' : '로그인 중입니다.';
+
+  try {
+    const client = await getSupabaseClient();
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    if (authMode === 'signup') {
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: new URL('.', window.location.href).href,
+        },
+      });
+      if (error) {
+        throw error;
+      }
+
+      authPassword.value = '';
+      if (data.session) {
+        updateAuthControls(data.session);
+        authDialog.close();
+        showToast('회원가입과 로그인이 완료됐습니다.');
+      } else {
+        updateAuthMode('login');
+        authEmail.value = email;
+        authMessage.textContent = '가입 요청이 완료됐습니다. 이메일 인증을 마친 뒤 로그인해 주세요.';
+      }
+    } else {
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error) {
+        throw error;
+      }
+
+      updateAuthControls(data.session);
+      authDialog.close();
+      showToast('로그인됐습니다.');
+    }
+  } catch (error) {
+    authMessage.textContent = formatAuthError(error);
+  } finally {
+    authSubmit.disabled = !isSupabaseConfigured();
+  }
+});
+
+authLogout.addEventListener('click', async () => {
+  authLogout.disabled = true;
+  try {
+    const client = await getSupabaseClient();
+    const { error } = await client.auth.signOut();
+    if (error) {
+      throw error;
+    }
+
+    updateAuthControls(null);
+    showToast('로그아웃됐습니다.');
+  } catch (error) {
+    showToast(`로그아웃하지 못했습니다: ${error.message}`);
+  } finally {
+    authLogout.disabled = false;
+  }
+});
+
 function updateProductList() {
   const category = categoryFilter.value;
   const showFavoritesOnly = favoritesOnly.checked;
@@ -338,6 +507,7 @@ dialogAdd.addEventListener('click', () => {
 });
 
 renderCart();
+initializeAuth();
 
 async function loadProducts() {
   try {

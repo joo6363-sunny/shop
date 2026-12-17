@@ -26,3 +26,8 @@ npm.cmd test
 - 장바구니에 상품 추가, 수량 변경, 삭제
 - 소계, 배송비, 합계 표시
 - 장바구니 저장 및 복원
+- Supabase 이메일 로그인 및 회원가입
+
+## 로그인 설정
+
+Supabase 프로젝트 주소와 publishable key를 설정해야 로그인과 회원가입을 사용할 수 있습니다. 설정 방법은 [Supabase 로그인 설정](./docs/supabase-auth-setup.md)을 참고하세요.
