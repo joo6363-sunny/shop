@@ -39,17 +39,14 @@ const authClose = document.querySelector('#auth-close');
 const authForm = document.querySelector('#auth-form');
 const authEmail = document.querySelector('#auth-email');
 const authPassword = document.querySelector('#auth-password');
-const authPasswordHint = document.querySelector('#auth-password-hint');
-const authTitle = document.querySelector('#auth-title');
 const authSubmit = document.querySelector('#auth-submit');
-const authModeToggle = document.querySelector('#auth-mode-toggle');
+const authSignup = document.querySelector('#auth-signup');
 const authMessage = document.querySelector('#auth-message');
 const state = { cart: [] };
 let products = [];
 let favoriteIds = new Set();
 let toastTimeout;
 let selectedProduct = null;
-let authMode = 'login';
 let authInitializationError = '';
 
 const productArtwork = {
@@ -274,20 +271,6 @@ function updateAuthControls(session) {
   authUser.textContent = user?.email ?? '';
 }
 
-function updateAuthMode(mode) {
-  authMode = mode;
-  const isSignup = mode === 'signup';
-  authTitle.textContent = isSignup ? '회원가입' : '로그인';
-  authSubmit.textContent = isSignup ? '회원가입' : '로그인';
-  authModeToggle.textContent = isSignup
-    ? '이미 계정이 있으신가요? 로그인'
-    : '계정이 없으신가요? 회원가입';
-  authPassword.autocomplete = isSignup ? 'new-password' : 'current-password';
-  authPassword.minLength = isSignup ? 8 : 0;
-  authPasswordHint.hidden = !isSignup;
-  authMessage.textContent = '';
-}
-
 function formatAuthError(error) {
   if (error.code === 'invalid_credentials') {
     return '아이디(이메일) 또는 비밀번호를 확인해 주세요.';
@@ -324,8 +307,6 @@ authOpen.addEventListener('click', () => {
   authMessage.textContent = isSupabaseConfigured()
     ? authInitializationError
     : 'Supabase 주소와 공개용 키를 설정해야 로그인할 수 있습니다. 아래 설정 안내를 확인해 주세요.';
-  authSubmit.disabled = !isSupabaseConfigured();
-  authModeToggle.disabled = !isSupabaseConfigured();
   authDialog.showModal();
 });
 
@@ -343,26 +324,32 @@ authDialog.addEventListener('close', () => {
   authPassword.value = '';
 });
 
-authModeToggle.addEventListener('click', () => {
-  updateAuthMode(authMode === 'login' ? 'signup' : 'login');
-});
-
-authForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
+async function submitAuth(mode) {
   if (!isSupabaseConfigured()) {
     authMessage.textContent = 'Supabase 설정을 먼저 완료해 주세요.';
     return;
   }
 
+  if (!authForm.reportValidity()) {
+    return;
+  }
+
+  if (mode === 'signup' && authPassword.value.length < 8) {
+    authMessage.textContent = '회원가입 비밀번호는 8자 이상이어야 합니다.';
+    authPassword.focus();
+    return;
+  }
+
   authSubmit.disabled = true;
-  authMessage.textContent = authMode === 'signup' ? '회원가입 중입니다.' : '로그인 중입니다.';
+  authSignup.disabled = true;
+  authMessage.textContent = mode === 'signup' ? '회원가입 중입니다.' : '로그인 중입니다.';
 
   try {
     const client = await getSupabaseClient();
     const email = authEmail.value.trim();
     const password = authPassword.value;
 
-    if (authMode === 'signup') {
+    if (mode === 'signup') {
       const { data, error } = await client.auth.signUp({
         email,
         password,
@@ -380,7 +367,6 @@ authForm.addEventListener('submit', async (event) => {
         authDialog.close();
         showToast('회원가입과 로그인이 완료됐습니다.');
       } else {
-        updateAuthMode('login');
         authEmail.value = email;
         authMessage.textContent = '가입 요청이 완료됐습니다. 이메일 인증을 마친 뒤 로그인해 주세요.';
       }
@@ -397,8 +383,18 @@ authForm.addEventListener('submit', async (event) => {
   } catch (error) {
     authMessage.textContent = formatAuthError(error);
   } finally {
-    authSubmit.disabled = !isSupabaseConfigured();
+    authSubmit.disabled = false;
+    authSignup.disabled = false;
   }
+}
+
+authForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitAuth('login');
+});
+
+authSignup.addEventListener('click', () => {
+  submitAuth('signup');
 });
 
 authLogout.addEventListener('click', async () => {

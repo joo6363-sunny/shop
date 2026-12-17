@@ -1104,16 +1104,19 @@ select {
   background: var(--green-dark);
 }
 
-.auth-mode-toggle {
+.auth-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-signup {
   width: 100%;
-  margin-top: 12px;
-  border: 0;
-  background: transparent;
+  border-color: #d7e0d5;
   color: var(--green-dark);
 }
 
-.auth-mode-toggle:hover {
-  border: 0;
+.auth-signup:hover {
+  border-color: #b8c8b9;
   background: var(--soft-green);
 }
 

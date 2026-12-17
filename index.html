@@ -170,11 +170,13 @@
         <div class="auth-field">
           <label for="auth-password">비밀번호</label>
           <input id="auth-password" type="password" autocomplete="current-password" required>
-          <small id="auth-password-hint" hidden>비밀번호는 8자 이상으로 입력해 주세요.</small>
+          <small id="auth-password-hint">회원가입 비밀번호는 8자 이상이어야 합니다.</small>
         </div>
-        <button id="auth-submit" class="auth-submit" type="submit">로그인</button>
+        <div class="auth-actions">
+          <button id="auth-submit" class="auth-submit" type="submit">로그인하기</button>
+          <button id="auth-signup" class="auth-signup" type="button">회원가입하기</button>
+        </div>
       </form>
-      <button id="auth-mode-toggle" class="auth-mode-toggle" type="button">계정이 없으신가요? 회원가입</button>
       <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
       <a class="auth-setup-link" href="./docs/supabase-auth-setup.md">Supabase 설정 안내</a>
     </dialog>
